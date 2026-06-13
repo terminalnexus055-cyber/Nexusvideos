@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Tools Stack</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #080808;
+    --surface: #111;
+    --surface2: #181818;
+    --border: #222;
+    --text: #e8e8e8;
+    --muted: #555;
+    --muted2: #888;
+    --red: #e84545;
+    --amber: #f39c12;
+    --green: #27ae60;
+    --blue: #4a90d9;
+    --purple: #8e44ad;
+  }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left {}
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: var(--muted2);
+    margin-top: 4px;
+  }
+  .total-badge {
+    font-size: 11px;
+    color: var(--muted2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    letter-spacing: 0.1em;
+  }
+  .total-badge span { color: var(--red); font-weight: bold; }
+
+  /* FILTERS */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .filter-btn:hover { border-color: var(--muted2); color: var(--text); }
+  .filter-btn.active { border-color: var(--red); color: var(--red); background: rgba(232,69,69,0.07); }
+  .filter-btn.f-free { --c: var(--green); }
+  .filter-btn.f-free.active { border-color: var(--green); color: var(--green); background: rgba(39,174,96,0.07); }
+
+  /* MAIN GRID */
+  .main { padding: 24px; }
+
+  .category { margin-bottom: 36px; }
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-pill {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    font-weight: bold;
+    color: #080808;
+  }
+  .cat-name { font-size: 13px; color: var(--text); }
+  .cat-desc { font-size: 11px; color: var(--muted2); margin-left: auto; }
+
+  /* TOOL CARDS */
+  .tools-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .tool-card {
+    display: grid;
+    grid-template-columns: 32px 1fr auto auto;
+    align-items: start;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.1s;
+    position: relative;
+  }
+  .tool-card:hover { border-color: #333; }
+  .tool-card.checked { border-color: #2a2a2a; }
+  .tool-card.checked .tool-name { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--red); }
+
+  .tool-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+    transition: all 0.1s;
+  }
+  .tool-card.checked .tool-checkbox {
+    background: var(--red);
+    border-color: var(--red);
+  }
+  .tool-card.checked .tool-checkbox::after {
+    content: '✓';
+    position: absolute;
+    top: -1px; left: 2px;
+    font-size: 13px;
+    color: white;
+    font-weight: bold;
+  }
+
+  .tool-body {}
+  .tool-name { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+  .tool-desc { font-size: 11px; color: var(--muted2); line-height: 1.55; }
+  .tool-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    color: var(--muted2);
+    text-transform: uppercase;
+  }
+  .tag.android { border-color: #3ddc84; color: #3ddc84; }
+  .tag.free { border-color: var(--green); color: var(--green); }
+  .tag.paid { border-color: var(--amber); color: var(--amber); }
+  .tag.freemium { border-color: var(--blue); color: var(--blue); }
+  .tag.primary { border-color: var(--red); color: var(--red); }
+  .tag.web { border-color: var(--purple); color: var(--purple); }
+
+  .tool-status {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    padding: 3px 8px;
+    border: 1px solid;
+    white-space: nowrap;
+    margin-top: 2px;
+    align-self: start;
+  }
+  .status-needed { border-color: var(--red); color: var(--red); }
+  .status-optional { border-color: var(--muted); color: var(--muted); }
+  .status-ready { border-color: var(--green); color: var(--green); }
+
+  /* PROGRESS */
+  .progress-strip {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .prog-label { font-size: 10px; color: var(--muted2); letter-spacing: 0.12em; white-space: nowrap; }
+  .prog-track { flex: 1; height: 3px; background: var(--border); }
+  .prog-fill { height: 100%; background: var(--red); transition: width 0.25s; width: 0%; }
+  .prog-pct { font-size: 12px; color: var(--red); font-weight: bold; min-width: 36px; }
+  .prog-reset {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .prog-reset:hover { color: var(--text); border-color: var(--muted); }
+
+  /* HIDDEN */
+  .tool-card.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="eyebrow">Nexus Response · Video System</div>
+    <div class="header-title">Production & Campaign Tools Stack</div>
+    <div class="header-sub">Everything needed from concept to published — mobile-first, Android-first</div>
+  </div>
+  <div class="total-badge">TOOLS: <span id="total-count">0</span> TOTAL</div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filter('all', this)">All Tools</button>
+  <button class="filter-btn" onclick="filter('needed', this)">Must-Have</button>
+  <button class="filter-btn f-free" onclick="filter('free', this)">Free Only</button>
+  <button class="filter-btn" onclick="filter('android', this)">Android</button>
+  <button class="filter-btn" onclick="filter('web', this)">Web-Based</button>
+</div>
+
+<div class="main" id="main">
+
+  <!-- ===== CAPTURE ===== -->
+  <div class="category" data-cat="capture">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--red);">01</div>
+      <div class="cat-name">Capture</div>
+      <div class="cat-desc">Recording your face + screen</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Android Native Camera</div>
+          <div class="tool-desc">Primary recording tool. 1080p, rear or front cam. Film in portrait (9:16). Use volume button as shutter.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Android Screen Recorder</div>
+          <div class="tool-desc">Built-in. Pull down notification shade → Screen Record. Use for capturing the Nexus Revenue Calculator live on screen — this is your core B-roll.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="android freemium optional" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">DU Recorder / AZ Screen Recorder</div>
+          <div class="tool-desc">Alternative screen recorder if built-in doesn't capture internal audio. Useful when recording Nexus demo with system sounds.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag freemium">Freemium</span></div>
+        </div>
+        <div class="tool-status status-optional">OPTIONAL</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== EDITING ===== -->
+  <div class="category" data-cat="editing">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--amber);">02</div>
+      <div class="cat-name">Editing</div>
+      <div class="cat-desc">Assembly, grade, captions, AI background</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="android freemium needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">CapCut (Android)</div>
+          <div class="tool-desc">Primary editor. Timeline assembly, color grade (Nexus Cold preset), auto-captions, AI background removal (Cutout → Auto Cutout), text overlays, music layer. Everything goes through here.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag freemium">Freemium</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">CapCut AI Background Removal</div>
+          <div class="tool-desc">Inside CapCut: select your clip → Cutout → Auto Cutout. Replaces your physical background with any image or video. Requires good lighting and contrast between you and your wall.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== GRAPHICS ===== -->
+  <div class="category" data-cat="graphics">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--blue);">03</div>
+      <div class="cat-name">Graphics & Visuals</div>
+      <div class="cat-desc">Revenue cards, stat overlays, thumbnail</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="web freemium needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Canva (Mobile or Web)</div>
+          <div class="tool-desc">Build revenue number cards, audit result graphics, comparison charts. Export as PNG → import into CapCut as L4 overlay. Also use for video thumbnail (1080×1920 template).</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag web">Web</span><span class="tag freemium">Freemium</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Nexus Revenue Calculator (nexusresponse.com.ng)</div>
+          <div class="tool-desc">Your own tool — the core visual proof in the first video. Screen-record yourself running the calculation live. This is the content, not just a prop.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free optional" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Adobe Express (Mobile)</div>
+          <div class="tool-desc">Alternative to Canva for quick stat cards and branded frames. Slightly faster on mobile. Use if Canva feels slow.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag freemium">Freemium</span></div>
+        </div>
+        <div class="tool-status status-optional">OPTIONAL</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== AUDIO ===== -->
+  <div class="category" data-cat="audio">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--purple);">04</div>
+      <div class="cat-name">Audio</div>
+      <div class="cat-desc">Background music + voice quality</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Pixabay Audio (pixabay.com/music)</div>
+          <div class="tool-desc">100% free, no attribution required. Search: "corporate tension", "lo-fi focus", "cinematic dark". Download MP3 → save to /Music/ folder → import into CapCut L2.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free optional" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">YouTube Audio Library</div>
+          <div class="tool-desc">Free tracks from Google. Filter by mood → "Dramatic", "Tense". Download via browser. Backup source if Pixabay doesn't have the right tone.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-optional">OPTIONAL</div>
+      </div>
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">CapCut Voice Enhance</div>
+          <div class="tool-desc">Inside CapCut: select audio clip → Enhance Voice. Removes background hum, sharpens vocal clarity. Run this on every recording before finalizing. Non-negotiable for phone mic recordings.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== PUBLISHING ===== -->
+  <div class="category" data-cat="publishing">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--green);">05</div>
+      <div class="cat-name">Publishing & Distribution</div>
+      <div class="cat-desc">Where the video lands and how it spreads</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Instagram (Creator Account)</div>
+          <div class="tool-desc">Primary distribution. Post as Reel. Caption = hook line + 3 bullet insights + CTA. First comment = full text breakdown for algo. Already set up.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">TikTok</div>
+          <div class="tool-desc">Secondary platform. Same video, different caption tone — more direct, less professional. Business audience is smaller but faster to go viral per post.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">YouTube Shorts</div>
+          <div class="tool-desc">Same video, longest shelf life. YouTube indexes content — an HVAC owner Googling "missed calls" can find it months later. Upload via YouTube Studio mobile.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="android web freemium optional" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">LinkedIn (Personal Profile)</div>
+          <div class="tool-desc">Post the same video as a native LinkedIn video (not a link). Business owners skew LinkedIn. Caption should be longer and more analytical in tone. Add to pipeline after first 3 Instagram posts.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-optional">LATER</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== CAMPAIGN ===== -->
+  <div class="category" data-cat="campaign">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: #c0392b);">06</div>
+      <div class="cat-name">Campaign & Outreach</div>
+      <div class="cat-desc">Converting viewers to Nexus leads</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Instagram DM (Manual)</div>
+          <div class="tool-desc">Everyone who comments or follows after a video gets a manual DM within 2 hours. No automation yet — too early. This is the conversion layer. Script: "Noticed you engaged — the calculator is live at [link], takes 60 seconds."</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="web freemium needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">hunter.io</div>
+          <div class="tool-desc">Email verification for prospects who engage with content. Viewer watches video → you find their business email → qualify + send cold email. Already in your outreach stack.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag freemium">Freemium</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Brevo (hello@nexusresponse.com.ng)</div>
+          <div class="tool-desc">Cold email sends for leads generated from content engagement. Already configured. Keep warm — max 10 verified sends/day while building sender rep.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag freemium">Freemium</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Nexus Response Landing Page (nexusresponse.com.ng)</div>
+          <div class="tool-desc">The video CTA destination. Revenue calculator + activation flow. Every video should drive here. Confirm /activate and calculator are live before publishing first video.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag free">Free</span><span class="tag primary">Primary</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== TRACKING ===== -->
+  <div class="category" data-cat="tracking">
+    <div class="cat-header">
+      <div class="cat-pill" style="background: var(--muted2);">07</div>
+      <div class="cat-name">Tracking & Analytics</div>
+      <div class="cat-desc">What's working, what isn't</div>
+    </div>
+    <div class="tools-list">
+
+      <div class="tool-card" data-tags="android free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Instagram Insights (Built-in)</div>
+          <div class="tool-desc">Track per-Reel: reach, plays, shares, profile visits, follows. The only metrics that matter in week 1: shares and profile visits. Everything else is vanity.</div>
+          <div class="tool-tags"><span class="tag android">Android</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free needed" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">Google Sheets (Video Log)</div>
+          <div class="tool-desc">One row per video. Columns: Date / Title / Hook stat / Platform / 24hr views / 7d views / Shares / DMs received / Leads generated. Simple. Non-negotiable.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag android">Android</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-needed">NEEDED</div>
+      </div>
+
+      <div class="tool-card" data-tags="web free optional" onclick="toggle(this)">
+        <div class="tool-checkbox"></div>
+        <div class="tool-body">
+          <div class="tool-name">UptimeRobot (Already configured)</div>
+          <div class="tool-desc">Monitors /warmup and /health on Nexus backend. Confirms site is live when traffic spikes from video. Already running — just verify alerts are active before publishing.</div>
+          <div class="tool-tags"><span class="tag web">Web</span><span class="tag free">Free</span></div>
+        </div>
+        <div class="tool-status status-ready">READY</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- PROGRESS STRIP -->
+<div class="progress-strip">
+  <div class="prog-label">SET UP</div>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  <div class="prog-pct" id="prog-pct">0%</div>
+  <button class="prog-reset" onclick="resetAll()">↺ Reset</button>
+</div>
+
+<script>
+  function toggle(card) {
+    card.classList.toggle('checked');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all = document.querySelectorAll('.tool-card:not(.hidden)');
+    const done = document.querySelectorAll('.tool-card:not(.hidden).checked');
+    const pct = all.length ? Math.round((done.length / all.length) * 100) : 0;
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-pct').textContent = pct + '%';
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('checked'));
+    updateProgress();
+  }
+
+  function filter(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tool-card').forEach(card => {
+      const tags = card.dataset.tags || '';
+      if (type === 'all') card.classList.remove('hidden');
+      else if (type === 'needed') card.classList.toggle('hidden', !tags.includes('needed'));
+      else if (type === 'free') card.classList.toggle('hidden', !tags.includes('free'));
+      else if (type === 'android') card.classList.toggle('hidden', !tags.includes('android'));
+      else if (type === 'web') card.classList.toggle('hidden', !tags.includes('web'));
+    });
+    updateProgress();
+  }
+
+  // Count tools on load
+  const count = document.querySelectorAll('.tool-card').length;
+  document.getElementById('total-count').textContent = count;
+</script>
+
+</body>
+</html>
